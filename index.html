@@ -753,6 +753,15 @@ document.getElementById('appRoot').addEventListener('click', e => {
 });
 
 // ─────────────────────────── Boot ───────────────────────────
+// Optional deep-link for demos/screenshots: ?screen=home&lang=en
+(() => {
+  const p = new URLSearchParams(location.search);
+  const s = p.get('screen');
+  const l = p.get('lang');
+  const valid = ['splash','home','medDetail','timeline','chat','safety'];
+  if (s && valid.includes(s)) state.screen = s;
+  if (l === 'ar' || l === 'en') state.lang = l;
+})();
 state.countdown = computeCountdown();
 setInterval(() => setState({ countdown: computeCountdown() }), 30000);
 render();

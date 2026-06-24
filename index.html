@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Doha Feto Maternal Centre · Patient App</title>
+<link rel="icon" type="image/png" href="./assets/logo.png">
+<link rel="apple-touch-icon" href="./assets/logo.png">
 <meta name="description" content="Doha Feto Maternal Centre — IVF patient companion app. Bilingual (Arabic/English) demo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,8 +17,8 @@
     background: radial-gradient(125% 125% at 50% 0%, #15706F 0%, #0E5050 38%, #0A3C3C 100%);
     font-family: 'Tajawal', system-ui, sans-serif;
     display: flex; flex-direction: column; align-items: center;
-    justify-content: center; padding: 28px 20px 28px; min-height: 100vh;
-    position: relative; overflow: hidden;
+    justify-content: flex-start; padding: 28px 20px 28px; min-height: 100vh;
+    position: relative; overflow-x: hidden; overflow-y: auto;
   }
   /* Soft decorative glows behind the device */
   .bg-decor { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
@@ -404,9 +406,8 @@ function screenSplash(vm) {
   return `
   <div style="position:absolute;inset:0;background:linear-gradient(168deg,#1E8282 0%,#0D5050 100%);display:flex;flex-direction:column;align-items:center;padding:0 32px 52px;">
     <div style="height:72px;flex-shrink:0;"></div>
-    <div style="width:86px;height:86px;border-radius:22px;background:rgba(255,255,255,0.13);border:1.5px solid rgba(255,255,255,0.26);display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:18px;backdrop-filter:blur(12px);">
-      <div style="color:rgba(255,255,255,0.96);font-size:17px;font-weight:800;letter-spacing:1.5px;line-height:1;">DFMC</div>
-      <div style="color:rgba(255,255,255,0.45);font-size:7.5px;font-weight:600;letter-spacing:2.5px;margin-top:5px;">CLINIC</div>
+    <div style="width:108px;height:108px;border-radius:28px;background:rgba(255,255,255,0.96);border:1.5px solid rgba(255,255,255,0.4);display:flex;align-items:center;justify-content:center;margin-bottom:20px;box-shadow:0 10px 30px rgba(0,0,0,0.18);">
+      <img src="./assets/logo.png" alt="Doha Feto Maternal Centre logo" style="width:88px;height:88px;object-fit:contain;">
     </div>
     <div style="color:rgba(255,255,255,0.94);font-size:16px;font-weight:700;text-align:center;line-height:1.3;margin-bottom:4px;">Doha Feto Maternal Centre</div>
     <div style="color:rgba(255,255,255,0.5);font-size:13px;text-align:center;font-weight:400;">مركز الدوحة للأمومة والجنين</div>

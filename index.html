@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Doha Feto Maternal Centre · Patient App</title>
+<meta name="description" content="Doha Feto Maternal Centre — IVF patient companion app. Bilingual (Arabic/English) demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: linear-gradient(150deg,#BAB7B0 0%,#CCCAC4 50%,#B8B5AE 100%);
+    font-family: 'Tajawal', system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: flex-start; padding: 28px 20px 44px; min-height: 100vh;
+  }
+  button { font-family: 'Tajawal', system-ui, sans-serif; outline: none; -webkit-tap-highlight-color: transparent; cursor: pointer; border: none; background: none; }
+  a { -webkit-tap-highlight-color: transparent; }
+  ::-webkit-scrollbar { display: none; }
+  .scroll { -ms-overflow-style: none; scrollbar-width: none; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .msg-in { animation: fadeUp .28s ease both; }
+
+  /* Demo label */
+  .demo-label { margin-bottom: 18px; }
+  .demo-label .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.16); border-radius: 12px; padding: 6px 16px;
+    backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.22);
+  }
+  .demo-label .dot { width: 7px; height: 7px; background: #1C7A7A; border-radius: 50%; animation: pulse 2s infinite; }
+  .demo-label span { font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.72); letter-spacing: 0.4px; }
+
+  /* iOS device frame */
+  .device {
+    width: 402px; height: 874px; border-radius: 48px; overflow: hidden;
+    position: relative; background: #F2F2F7;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.12);
+    -webkit-font-smoothing: antialiased;
+  }
+  .island {
+    position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
+    width: 126px; height: 37px; border-radius: 24px; background: #000; z-index: 50;
+  }
+  .statusbar {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 21px 30px 19px;
+  }
+  .statusbar .time { font-family: -apple-system,"SF Pro",system-ui; font-weight: 590; font-size: 17px; color: #000; }
+  .statusbar .glyphs { display: flex; align-items: center; gap: 7px; }
+  .home-indicator {
+    position: absolute; bottom: 0; left: 0; right: 0; z-index: 60; height: 34px;
+    display: flex; justify-content: center; align-items: flex-end; padding-bottom: 8px; pointer-events: none;
+  }
+  .home-indicator .bar { width: 139px; height: 5px; border-radius: 100px; background: rgba(0,0,0,0.25); }
+
+  .app-root { position: relative; height: 100%; overflow: hidden; background: #F4F1EE; }
+  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; }
+
+  @media (max-width: 440px) {
+    body { padding: 0; background: #F4F1EE; }
+    .demo-label { display: none; }
+    .device { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-label">
+  <div class="pill">
+    <div class="dot"></div>
+    <span>Doha Feto Maternal Centre · Patient App Demo</span>
+  </div>
+</div>
+
+<div class="device">
+  <div class="island"></div>
+  <div class="statusbar">
+    <span class="time">9:41</span>
+    <span class="glyphs">
+      <svg width="19" height="12" viewBox="0 0 19 12"><rect x="0" y="7.5" width="3.2" height="4.5" rx="0.7" fill="#000"/><rect x="4.8" y="5" width="3.2" height="7" rx="0.7" fill="#000"/><rect x="9.6" y="2.5" width="3.2" height="9.5" rx="0.7" fill="#000"/><rect x="14.4" y="0" width="3.2" height="12" rx="0.7" fill="#000"/></svg>
+      <svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 3.2C10.8 3.2 12.9 4.1 14.4 5.6L15.5 4.5C13.7 2.7 11.2 1.5 8.5 1.5C5.8 1.5 3.3 2.7 1.5 4.5L2.6 5.6C4.1 4.1 6.2 3.2 8.5 3.2Z" fill="#000"/><path d="M8.5 6.8C9.9 6.8 11.1 7.3 12 8.2L13.1 7.1C11.8 5.9 10.2 5.1 8.5 5.1C6.8 5.1 5.2 5.9 3.9 7.1L5 8.2C5.9 7.3 7.1 6.8 8.5 6.8Z" fill="#000"/><circle cx="8.5" cy="10.5" r="1.5" fill="#000"/></svg>
+      <svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" stroke="#000" stroke-opacity="0.35" fill="none"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#000"/><path d="M25 4.5V8.5C25.8 8.2 26.5 7.2 26.5 6.5C26.5 5.8 25.8 4.8 25 4.5Z" fill="#000" fill-opacity="0.4"/></svg>
+    </span>
+  </div>
+
+  <div class="app-root" id="appRoot" dir="rtl"></div>
+
+  <div class="home-indicator"><div class="bar"></div></div>
+</div>
+
+<script>
+"use strict";
+
+// ─────────────────────────── State ───────────────────────────
+const state = {
+  screen: 'splash',
+  lang: 'ar',
+  gonalfDone: false,
+  countdown: '',
+  sentReplies: [],
+};
+let _chatRef = null;
+let _prevReplyCount = 0;
+
+function setState(patch) {
+  Object.assign(state, patch);
+  render();
+}
+
+// ─────────────────────────── Countdown ───────────────────────────
+function computeCountdown() {
+  const now = new Date();
+  const target = new Date(now);
+  target.setHours(21, 0, 0, 0);
+  if (target <= now) target.setDate(target.getDate() + 1);
+  const diff = Math.max(0, target - now);
+  const h = Math.floor(diff / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  return h > 0 ? h + 'h ' + m + 'm' : m + 'm';
+}
+
+// ─────────────────────────── View data ───────────────────────────
+function viewModel() {
+  const { screen, lang, gonalfDone, countdown, sentReplies } = state;
+  const ar = lang === 'ar';
+  const t = (a, e) => ar ? a : e;
+
+  const txt = {
+    langToggle: ar ? 'EN' : 'عر',
+    continueBtn: t('ابدأي', 'Continue'),
+    greeting: t('صباح الخير، سارة', 'Good morning, Sara'),
+    dateStr: t('الأربعاء، ٢٤ يونيو ٢٠٢٦', 'Wednesday, June 24, 2026'),
+    cycleDay: t('اليوم ٧ من التحفيز', 'Day 7 of Stimulation'),
+    youAreHere: t('◉ أنتِ هنا', '◉ You are here'),
+    todayTasks: t('مهام اليوم', "Today's Tasks"),
+    cetrotideTitle: t('سيتروتايد ٠.٢٥ ملغ', 'Cetrotide 0.25mg'),
+    cetrotideTime: t('الصباح — تم أخذه ✓', 'Morning — Taken ✓'),
+    doneBadge: t('تم ✓', 'Done ✓'),
+    gonalfTitle: t('جونال-إف ٢٢٥ وحدة', 'Gonal-F 225 IU'),
+    gonalfTime: t('٩:٠٠ مساءً', '9:00 PM'),
+    inLabel: t('بعد', 'in'),
+    markDone: t('تأكيد', 'Mark done'),
+    whatsNormal: t('ما هو طبيعي اليوم؟', "What's Normal Today?"),
+    normalText: t('الانتفاخ الخفيف والحساسية في موضع الحقن أمران طبيعيان في اليوم السابع. مبايضكِ تعمل بجد — وهذا بالضبط ما نريده.', "Mild bloating and tenderness at the injection site are completely normal on Day 7. Your ovaries are working hard — that's exactly what we want."),
+    nextAppt: t('الموعد القادم', 'Next Appointment'),
+    scanType: t('فحص المراقبة', 'Monitoring Scan'),
+    scanDate: t('الخميس ٢٧ يونيو · ١٠:٠٠ ص', 'Thursday Jun 27 · 10:00 AM'),
+    messageNurse: t('تواصلي مع الممرضة', 'Message Nurse'),
+    disclaimer: t('هذا التطبيق يدعم رعايتكِ ولا يُغني عن تعليمات فريقكِ الطبي.', "This app supports your care — it does not replace your clinic's instructions."),
+    tabToday: t('اليوم', 'Today'),
+    tabTimeline: t('دورتكِ', 'Timeline'),
+    tabChat: t('ممرضتكِ', 'Nurse'),
+    tabSafety: t('الطوارئ', 'Safety'),
+    backLabel: t('رجوع', 'Back'),
+    todayInjection: t('حقنة اليوم', "Today's Injection"),
+    doseLabel: t('الجرعة', 'Dose'),
+    doseValue: t('٢٢٥ وحدة', '225 IU'),
+    timeLabel: t('الوقت', 'Time'),
+    howToInject: t('كيف تُعطى الحقنة', 'How to Inject'),
+    watchVideo: t('شاهدي الفيديو التوضيحي ▶', 'Watch Video Guide ▶'),
+    videoSub: t('فيديو تعليمي من فريق العيادة', 'Educational video from clinic team'),
+    reassuranceTitle: t('من الطبيعي أن تشعري بالتوتر 💙', "It's okay to feel nervous 💙"),
+    reassuranceText: t('كثير من النساء يشعرن بالقلق قبل الحقنة — وهذا طبيعي تماماً. مع كل يوم يصبح الأمر أسهل، ونحن معكِ في كل خطوة.', "Many women feel nervous before the injection — this is completely normal. It gets easier every day, and we're with you every step of the way."),
+    doneBtn: t('تم ✓  أخذتُ جونال-إف', 'Done ✓  Gonal-F Taken'),
+    medDisclaimer: t('دائماً اتبعي الجرعة التي حددها لكِ الفريق الطبي.', 'Always follow the dose your medical team prescribed for you.'),
+    timelineTitle: t('مراحل دورتكِ', 'Your Cycle Stages'),
+    nurseName: t('الممرضة هبة', 'Nurse Heba'),
+    nurseStatus: t('متاحة الآن', 'Available now'),
+    chatPlaceholder: t('اكتبي رسالتكِ...', 'Type a message...'),
+    qr1: t('هل هذا طبيعي؟', 'Is this normal?'),
+    qr2: t('نسيتُ جرعة', 'I missed a dose'),
+    qr3: t('سؤال عن الفحص', 'Question about my scan'),
+    safetyTitle: t('علامات تستدعي الاتصال الفوري', 'Signs Needing Immediate Attention'),
+    safetyBannerTitle: t('اتصلي بنا فوراً إذا شعرتِ بأيٍّ مما يلي', 'Call us immediately if you experience any of these'),
+    safetyBannerText: t('هذه الأعراض نادرة جداً، لكن من المهم الإبلاغ عنها في الحال.', 'These symptoms are very rare, but important to report immediately.'),
+    safetyWatchFor: t('انتبهي لهذه العلامات', 'Watch for these signs'),
+    callClinic: t('اتصلي بالعيادة الآن', 'Call Clinic Now'),
+    safetyPhone: '+974 4444 5555',
+    safetyPhoneSub: t('متاح على مدار الساعة ٢٤/٧', 'Available 24 / 7'),
+    safetyReassurance: t('الغالبية العظمى من مريضاتنا يُكملن دورتهن بسلام تام. هذه المعلومات موجودة لراحة بالكِ فقط — أنتِ بأيدٍ أمينة 💚', "The vast majority of our patients complete their cycle safely. This information is here for your peace of mind only — you are in safe hands 💚"),
+  };
+
+  const stages = [
+    { id: 's1', label: t('التحفيز', 'Stimulation'), active: true },
+    { id: 's2', label: t('الإطلاق', 'Trigger'), active: false },
+    { id: 's3', label: t('السحب', 'Retrieval'), active: false },
+    { id: 's4', label: t('النقل', 'Transfer'), active: false },
+    { id: 's5', label: t('النتيجة', 'Result'), active: false },
+  ].map(s => ({
+    ...s,
+    barBg: s.active ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.2)',
+    labelColor: s.active ? 'white' : 'rgba(255,255,255,0.48)',
+  }));
+
+  const injectionSteps = [
+    t('اغسلي يديكِ جيداً بالماء والصابون', 'Wash your hands thoroughly with soap and water'),
+    t('تحققي من اسم الدواء وتاريخ الصلاحية', 'Check the medication name and expiry date'),
+    t('نظفي موضع الحقن بالكحول وانتظري حتى يجف', 'Clean the injection site with alcohol and let it dry'),
+    t('اقرصي الجلد برفق بين إبهامكِ وسبابتكِ', 'Pinch the skin gently between thumb and index finger'),
+    t('أدخلي الإبرة بزاوية ٤٥°–٩٠° بثقة وهدوء', 'Insert needle at 45°–90° angle with calm confidence'),
+    t('اضغطي المكبس ببطء وثبات حتى يفرغ تماماً', 'Press the plunger slowly and steadily until empty'),
+  ].map((text, i) => ({ id: 'st' + i, num: i + 1, text }));
+
+  const tlRaw = [
+    { id: 'tl1', status: 'done',
+      phase: t('بدء البروتوكول', 'Protocol Start'), period: t('٢ أسبوع', '2 Weeks'),
+      desc: t('حبوب منع الحمل لتزامن الدورة مع بروتوكول العلاج. هذه المرحلة اكتملت بنجاح.', 'Birth control pills to sync your cycle with the treatment protocol. This phase is successfully complete.') },
+    { id: 'tl2', status: 'current',
+      phase: t('التحفيز المبيضي', 'Ovarian Stimulation'), period: t('أيام ٢–١٢ · أنتِ هنا اليوم', 'Days 2–12 · You are here today'),
+      desc: t('حقن يومية لتحفيز المبايض لإنتاج بويضات متعددة. تجري فحوصات مراقبة منتظمة لمتابعة استجابتكِ.', 'Daily injections to stimulate your ovaries to produce multiple eggs. Regular monitoring scans track your response.') },
+    { id: 'tl3', status: 'upcoming',
+      phase: t('حقنة الإطلاق', 'Trigger Shot'), period: t('ليلة واحدة محددة التوقيت بدقة', 'One Precisely Timed Night'),
+      desc: t('حقنة واحدة بتوقيت دقيق للغاية — سنرسل لكِ الوقت بالدقيقة عندما تكونين جاهزة.', "One precisely timed injection — we'll send you the exact minute when you're ready.") },
+    { id: 'tl4', status: 'upcoming',
+      phase: t('سحب البويضات', 'Egg Collection'), period: t('إجراء قصير تحت تخدير خفيف', 'Short Procedure, Light Sedation'),
+      desc: t('إجراء بسيط يستغرق ٢٠–٣٠ دقيقة. ستستريحين قليلاً بعده قبل العودة للمنزل.', "A simple procedure taking 20–30 minutes. You'll rest briefly before going home.") },
+    { id: 'tl5', status: 'upcoming',
+      phase: t('نقل الجنين', 'Embryo Transfer'), period: t('اليوم ٣ أو ٥ بعد السحب', 'Day 3 or 5 After Collection'),
+      desc: t('يُوضع الجنين برفق في رحمكِ. إجراء لطيف بلا تخدير عام ويستغرق بضع دقائق فقط.', "The embryo is gently placed in your uterus. A gentle, no general-anesthesia procedure taking just a few minutes.") },
+    { id: 'tl6', status: 'upcoming',
+      phase: t('انتظار النتيجة', 'The Wait'), period: t('١٠–١٤ يوماً', '10–14 Days'),
+      desc: t('اختبار الحمل بعد ١٠–١٤ يوماً. نحن معكِ في كل لحظة من هذه المرحلة المهمة.', 'Pregnancy test after 10–14 days. We are with you every moment of this important phase.') },
+  ];
+
+  const timelineStages = tlRaw.map((s) => ({
+    ...s,
+    dotBg: s.status !== 'upcoming' ? '#1C7A7A' : '#D4E4E4',
+    dotContent: s.status === 'done' ? '✓' : s.status === 'current' ? '●' : '',
+    cardBg: s.status === 'current' ? '#EAF4F4' : 'white',
+    cardBorder: s.status === 'current' ? '2px solid #1C7A7A' : '1px solid #EEEBE5',
+    phaseColor: s.status === 'upcoming' ? '#8AA0A0' : '#1A2B2B',
+    phaseWeight: s.status === 'current' ? '700' : '600',
+    periodColor: s.status === 'current' ? '#1C7A7A' : '#8AA0A0',
+    descColor: s.status === 'upcoming' ? '#8AA0A0' : '#4A6060',
+    connectorBg: s.status === 'done' ? '#1C7A7A' : '#D4E4E4',
+  }));
+
+  const baseChat = [
+    { id: 'c1', sender: 'nurse',
+      text: t('أهلاً سارة 💛 كيف حالكِ اليوم؟ لا تترددي في إخباري إذا شعرتِ بأي شيء غير معتاد.', "Hello Sara 💛 How are you feeling today? Please don't hesitate to let me know if anything feels off."),
+      time: '9:03 AM' },
+    { id: 'c2', sender: 'patient',
+      text: t('شكراً هبة 🙏 أشعر ببعض الانتفاخ لكن بشكل عام أنا بخير.', "Thank you Heba 🙏 Feeling a bit bloated but generally I'm okay."),
+      time: '9:15 AM' },
+    { id: 'c3', sender: 'nurse',
+      text: t('هذا متوقع تماماً في اليوم السابع 🌸 مبايضكِ تعمل بجد! إذا زاد الانتفاخ فجأة أو شعرتِ بضيق في التنفس أخبريني فوراً. أنتِ على المسار الصحيح تماماً 💪', "That's completely expected on Day 7 🌸 Your ovaries are working hard! If bloating suddenly worsens or you feel short of breath, let me know immediately. You're right on track 💪"),
+      time: '9:18 AM' },
+  ];
+
+  const chatMessages = [...baseChat, ...sentReplies].map(m => ({
+    ...m, isNurse: m.sender === 'nurse', isPatient: m.sender === 'patient',
+  }));
+
+  const quickReplies = [
+    { id: 'qr1', text: txt.qr1 },
+    { id: 'qr2', text: txt.qr2 },
+    { id: 'qr3', text: txt.qr3 },
+  ];
+
+  const safetyItems = [
+    { id: 'si1', icon: '🤰', text: t('انتفاخ شديد ومفاجئ في البطن', 'Sudden severe abdominal bloating') },
+    { id: 'si2', icon: '⚖️', text: t('زيادة وزن سريعة — أكثر من ١ كغ في يوم', 'Rapid weight gain — over 1kg in one day') },
+    { id: 'si3', icon: '💨', text: t('صعوبة في التنفس أو ضيق في الصدر', 'Difficulty breathing or chest tightness') },
+    { id: 'si4', icon: '🤢', text: t('غثيان أو قيء شديد لا يتوقف', "Severe nausea or vomiting that won't stop") },
+    { id: 'si5', icon: '💧', text: t('تبوّل أقل بكثير من المعتاد', 'Much less urination than usual') },
+  ];
+
+  const tc = s => screen === s ? '#1C7A7A' : '#8AA0A0';
+  const tw = s => screen === s ? '700' : '400';
+
+  return {
+    ar, dir: ar ? 'rtl' : 'ltr',
+    txt, stages, injectionSteps, timelineStages, chatMessages, quickReplies, safetyItems,
+    countdown: countdown || '4h 32m',
+    gonalfDone, gonalfNotDone: !gonalfDone,
+    gonalfOpacity: gonalfDone ? '0.68' : '1',
+    backBtnD: ar ? 'M2 2L6 6.5L2 11' : 'M6 2L2 6.5L6 11',
+    sendIconD: ar ? 'M14 6.5H1M6 1.5L1 6.5L6 11.5' : 'M1 6.5h13M9 1.5l5 5-5 5',
+    tab: {
+      home: { c: tc('home'), w: tw('home') },
+      timeline: { c: tc('timeline'), w: tw('timeline') },
+      chat: { c: tc('chat'), w: tw('chat') },
+      safety: { c: tc('safety'), w: tw('safety') },
+    },
+  };
+}
+
+// ─────────────────────────── Actions ───────────────────────────
+function goTo(s) { setState({ screen: s }); }
+function toggleLang() { setState({ lang: state.lang === 'ar' ? 'en' : 'ar' }); }
+function markGonalfDone() { setState({ gonalfDone: true, screen: 'home' }); }
+function sendReply(text) {
+  const ar = state.lang === 'ar';
+  const justNow = ar ? 'الآن' : 'Just now';
+  const nurseText = ar
+    ? 'شكراً على تواصلكِ 💙 سأتابع معكِ خلال دقائق.'
+    : "Thank you for reaching out 💙 I'll follow up with you in a few minutes.";
+  setState({ sentReplies: [...state.sentReplies, { id: 'p_' + Date.now(), sender: 'patient', text, time: justNow }] });
+  setTimeout(() => {
+    setState({ sentReplies: [...state.sentReplies, { id: 'n_' + Date.now(), sender: 'nurse', text: nurseText, time: justNow }] });
+  }, 1500);
+}
+
+// ─────────────────────────── Helpers ───────────────────────────
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+
+function tabBar(vm, pad) {
+  const item = (key, icon, label) => `
+    <div data-go="${key}" style="display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 10px;">
+      <span style="font-size:21px;line-height:1.1;">${icon}</span>
+      <span style="font-size:10px;font-weight:${vm.tab[key].w};color:${vm.tab[key].c};">${esc(label)}</span>
+    </div>`;
+  return `
+    <div style="flex-shrink:0;background:white;border-top:1px solid #EEEAE5;">
+      <div style="display:flex;justify-content:space-around;align-items:flex-end;padding:${pad};">
+        ${item('home','🏠',vm.txt.tabToday)}
+        ${item('timeline','📋',vm.txt.tabTimeline)}
+        ${item('chat','💬',vm.txt.tabChat)}
+        ${item('safety','🛡️',vm.txt.tabSafety)}
+      </div>
+    </div>`;
+}
+
+function backBtnPill(vm) {
+  return `
+    <button data-go="home" style="display:inline-flex;align-items:center;gap:6px;background:white;border-radius:20px;padding:8px 14px;box-shadow:0 1px 6px rgba(26,90,90,0.10);color:#1C7A7A;font-size:13.5px;font-weight:600;">
+      <svg width="8" height="13" viewBox="0 0 8 13" fill="none"><path d="${vm.backBtnD}" stroke="#1C7A7A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      ${esc(vm.txt.backLabel)}
+    </button>`;
+}
+
+// ─────────────────────────── Screens ───────────────────────────
+function screenSplash(vm) {
+  return `
+  <div style="position:absolute;inset:0;background:linear-gradient(168deg,#1E8282 0%,#0D5050 100%);display:flex;flex-direction:column;align-items:center;padding:0 32px 52px;">
+    <div style="height:72px;flex-shrink:0;"></div>
+    <div style="width:86px;height:86px;border-radius:22px;background:rgba(255,255,255,0.13);border:1.5px solid rgba(255,255,255,0.26);display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:18px;backdrop-filter:blur(12px);">
+      <div style="color:rgba(255,255,255,0.96);font-size:17px;font-weight:800;letter-spacing:1.5px;line-height:1;">DFMC</div>
+      <div style="color:rgba(255,255,255,0.45);font-size:7.5px;font-weight:600;letter-spacing:2.5px;margin-top:5px;">CLINIC</div>
+    </div>
+    <div style="color:rgba(255,255,255,0.94);font-size:16px;font-weight:700;text-align:center;line-height:1.3;margin-bottom:4px;">Doha Feto Maternal Centre</div>
+    <div style="color:rgba(255,255,255,0.5);font-size:13px;text-align:center;font-weight:400;">مركز الدوحة للأمومة والجنين</div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;">
+      <div style="color:white;font-size:32px;font-weight:800;line-height:1.2;letter-spacing:0.5px;">كل خطوة، معكِ</div>
+      <div style="color:rgba(255,255,255,0.55);font-size:15px;font-weight:400;letter-spacing:0.3px;">Every step, with you</div>
+    </div>
+    <button data-go="home" style="width:100%;max-width:290px;height:54px;background:#E8856A;border-radius:27px;color:white;font-size:18px;font-weight:700;box-shadow:0 8px 28px rgba(232,133,106,0.45);letter-spacing:0.3px;margin-bottom:22px;">${esc(vm.txt.continueBtn)}</button>
+    <div style="color:rgba(255,255,255,0.22);font-size:10px;text-align:center;letter-spacing:0.8px;">v1.0 · Demo Build</div>
+  </div>`;
+}
+
+function screenHome(vm) {
+  const stageLabels = vm.stages.map(s => `<div style="flex:1;text-align:center;font-size:9px;font-weight:700;color:${s.labelColor};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 1px;letter-spacing:0.1px;">${esc(s.label)}</div>`).join('');
+  const stageBars = vm.stages.map(s => `<div style="flex:1;height:5px;border-radius:3px;background:${s.barBg};"></div>`).join('');
+
+  const gonalfBadge = vm.gonalfDone
+    ? `<div style="background:#EAF4F4;color:#1C7A7A;font-size:12px;font-weight:700;padding:5px 11px;border-radius:8px;flex-shrink:0;white-space:nowrap;">${esc(vm.txt.doneBadge)}</div>`
+    : `<div style="background:#1C7A7A;color:white;font-size:12px;font-weight:700;padding:6px 12px;border-radius:10px;flex-shrink:0;white-space:nowrap;">${esc(vm.txt.markDone)}</div>`;
+  const gonalfCountdown = vm.gonalfNotDone
+    ? `<div style="margin-top:6px;display:inline-flex;align-items:center;gap:5px;background:#FEF0EB;border-radius:7px;padding:3px 9px;">
+         <div style="width:5px;height:5px;background:#E8856A;border-radius:50%;animation:pulse 1.6s infinite;flex-shrink:0;"></div>
+         <span style="font-size:11.5px;font-weight:700;color:#E8856A;">${esc(vm.txt.inLabel)} ${esc(vm.countdown)}</span>
+       </div>` : '';
+
+  return `
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;background:#F4F1EE;">
+    <div style="height:62px;flex-shrink:0;"></div>
+    <div class="scroll" style="flex:1;overflow-y:auto;padding-bottom:8px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 18px 14px;">
+        <div>
+          <div style="font-size:21px;font-weight:800;color:#1A2B2B;line-height:1.2;">${esc(vm.txt.greeting)}</div>
+          <div style="font-size:11.5px;color:#8AA0A0;margin-top:3px;">${esc(vm.txt.dateStr)}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button data-action="toggleLang" style="height:30px;padding:0 13px;background:white;border:1.5px solid #CCE0E0;border-radius:15px;font-size:13px;font-weight:700;color:#1C7A7A;box-shadow:0 1px 5px rgba(26,90,90,0.09);">${esc(vm.txt.langToggle)}</button>
+          <div style="width:34px;height:34px;background:linear-gradient(135deg,#EAF4F4,#D4EDED);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;">🌸</div>
+        </div>
+      </div>
+
+      <div style="margin:0 16px 14px;background:linear-gradient(152deg,#1E8282 0%,#115050 100%);border-radius:22px;padding:18px;box-shadow:0 8px 28px rgba(20,100,100,0.24);">
+        <div style="display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,0.17);border-radius:10px;padding:4px 12px;margin-bottom:14px;">
+          <div style="width:7px;height:7px;background:#A8F0C0;border-radius:50%;animation:pulse 2.2s infinite;flex-shrink:0;"></div>
+          <span style="color:white;font-size:13px;font-weight:600;">${esc(vm.txt.cycleDay)}</span>
+        </div>
+        <div style="display:flex;gap:3px;margin-bottom:7px;">${stageLabels}</div>
+        <div style="display:flex;gap:3px;margin-bottom:9px;">${stageBars}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.6);text-align:start;">${esc(vm.txt.youAreHere)}</div>
+      </div>
+
+      <div style="padding:0 18px;">
+        <div style="font-size:17px;font-weight:800;color:#1A2B2B;margin-bottom:11px;">${esc(vm.txt.todayTasks)}</div>
+
+        <div style="background:white;border-radius:16px;padding:14px 15px;margin-bottom:10px;box-shadow:0 2px 10px rgba(26,90,90,0.06);display:flex;align-items:center;gap:12px;opacity:0.66;">
+          <div style="width:40px;height:40px;background:#EAF4F4;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;">💊</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:14px;font-weight:600;color:#4A6060;text-decoration:line-through;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(vm.txt.cetrotideTitle)}</div>
+            <div style="font-size:12px;color:#8AA0A0;margin-top:2px;">${esc(vm.txt.cetrotideTime)}</div>
+          </div>
+          <div style="background:#EAF4F4;color:#1C7A7A;font-size:12px;font-weight:700;padding:5px 11px;border-radius:8px;flex-shrink:0;white-space:nowrap;">${esc(vm.txt.doneBadge)}</div>
+        </div>
+
+        <div data-go="medDetail" style="background:white;border-radius:16px;padding:14px 15px;box-shadow:0 4px 20px rgba(26,90,90,0.11);display:flex;align-items:center;gap:12px;cursor:pointer;border:1.5px solid #EEF5F5;opacity:${vm.gonalfOpacity};">
+          <div style="width:40px;height:40px;background:#FEF0EB;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;">💉</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:14px;font-weight:700;color:#1A2B2B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(vm.txt.gonalfTitle)}</div>
+            <div style="font-size:12px;color:#8AA0A0;margin-top:2px;">${esc(vm.txt.gonalfTime)}</div>
+            ${gonalfCountdown}
+          </div>
+          ${gonalfBadge}
+        </div>
+      </div>
+
+      <div style="margin:12px 16px 0;background:#FFFEF8;border-radius:16px;padding:14px 15px;border:1px solid #EEEBD8;box-shadow:0 2px 8px rgba(180,170,100,0.07);">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;">
+          <span style="font-size:17px;">💛</span>
+          <span style="font-size:14px;font-weight:700;color:#1A2B2B;">${esc(vm.txt.whatsNormal)}</span>
+        </div>
+        <div style="font-size:13px;color:#4A6060;line-height:1.65;">${esc(vm.txt.normalText)}</div>
+      </div>
+
+      <div style="margin:10px 16px 0;background:white;border-radius:16px;padding:14px 15px;box-shadow:0 2px 10px rgba(26,90,90,0.06);">
+        <div style="font-size:10.5px;font-weight:700;color:#8AA0A0;margin-bottom:10px;letter-spacing:0.9px;text-transform:uppercase;">${esc(vm.txt.nextAppt)}</div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:44px;height:44px;background:#EAF4F4;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:22px;">🔬</div>
+          <div>
+            <div style="font-size:15px;font-weight:700;color:#1A2B2B;">${esc(vm.txt.scanType)}</div>
+            <div style="font-size:13px;color:#1C7A7A;font-weight:600;margin-top:3px;">${esc(vm.txt.scanDate)}</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin:14px 22px 4px;text-align:center;">
+        <div style="font-size:10.5px;color:#AABABA;line-height:1.55;">${esc(vm.txt.disclaimer)}</div>
+      </div>
+    </div>
+
+    <div style="flex-shrink:0;background:white;border-top:1px solid #EEEAE5;">
+      <div style="padding:10px 16px 6px;">
+        <button data-go="chat" style="width:100%;height:48px;background:linear-gradient(135deg,#1E8282,#115050);border-radius:24px;color:white;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 5px 20px rgba(20,100,100,0.28);letter-spacing:0.2px;">
+          <span style="font-size:17px;">💬</span><span>${esc(vm.txt.messageNurse)}</span>
+        </button>
+      </div>
+      ${tabBar(vm, '5px 0 26px')}
+    </div>
+  </div>`;
+}
+
+function screenMedDetail(vm) {
+  const steps = vm.injectionSteps.map(step => `
+    <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:11px;">
+      <div style="width:26px;height:26px;background:#EAF4F4;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:700;color:#1C7A7A;margin-top:1px;">${step.num}</div>
+      <div style="flex:1;font-size:13.5px;color:#4A6060;line-height:1.6;padding-top:3px;">${esc(step.text)}</div>
+    </div>`).join('');
+
+  return `
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;background:#F4F1EE;">
+    <div style="height:62px;flex-shrink:0;"></div>
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 16px 11px;flex-shrink:0;">
+      ${backBtnPill(vm)}
+      <div style="flex:1;font-size:15px;font-weight:700;color:#1A2B2B;text-align:center;padding-inline-end:56px;">${esc(vm.txt.gonalfTitle)}</div>
+    </div>
+    <div class="scroll" style="flex:1;overflow-y:auto;padding:0 16px 24px;">
+      <div style="background:linear-gradient(152deg,#1E8282 0%,#115050 100%);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 6px 24px rgba(20,100,100,0.22);">
+        <div style="color:rgba(255,255,255,0.65);font-size:11.5px;font-weight:600;margin-bottom:6px;letter-spacing:0.5px;text-transform:uppercase;">${esc(vm.txt.todayInjection)}</div>
+        <div style="color:white;font-size:24px;font-weight:800;margin-bottom:16px;line-height:1.1;">${esc(vm.txt.gonalfTitle)}</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div style="background:rgba(255,255,255,0.16);border-radius:11px;padding:9px 13px;backdrop-filter:blur(6px);">
+            <div style="color:rgba(255,255,255,0.6);font-size:10px;font-weight:600;margin-bottom:2px;letter-spacing:0.5px;">${esc(vm.txt.doseLabel)}</div>
+            <div style="color:white;font-size:15px;font-weight:700;">${esc(vm.txt.doseValue)}</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.16);border-radius:11px;padding:9px 13px;backdrop-filter:blur(6px);">
+            <div style="color:rgba(255,255,255,0.6);font-size:10px;font-weight:600;margin-bottom:2px;letter-spacing:0.5px;">${esc(vm.txt.timeLabel)}</div>
+            <div style="color:white;font-size:15px;font-weight:700;">${esc(vm.txt.gonalfTime)}</div>
+          </div>
+          <div style="background:rgba(232,133,106,0.28);border:1.5px solid rgba(232,133,106,0.48);border-radius:11px;padding:9px 13px;">
+            <div style="color:rgba(255,255,255,0.6);font-size:10px;font-weight:600;margin-bottom:2px;letter-spacing:0.5px;">${esc(vm.txt.inLabel)}</div>
+            <div style="color:#FFD0B8;font-size:15px;font-weight:700;">${esc(vm.countdown)}</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:white;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(26,90,90,0.07);">
+        <div style="font-size:15px;font-weight:800;color:#1A2B2B;margin-bottom:14px;">${esc(vm.txt.howToInject)}</div>
+        ${steps}
+        <div style="background:linear-gradient(135deg,#EAF4F4,#D4EDED);border-radius:13px;padding:13px 15px;display:flex;align-items:center;gap:12px;margin-top:4px;border:1.5px dashed #A8D0D0;cursor:pointer;">
+          <div style="width:36px;height:36px;background:#1C7A7A;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg width="12" height="14" viewBox="0 0 12 14" fill="none"><path d="M2 1l9 6-9 6V1z" fill="white"></path></svg>
+          </div>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#1C7A7A;">${esc(vm.txt.watchVideo)}</div>
+            <div style="font-size:11px;color:#8AA0A0;margin-top:2px;">${esc(vm.txt.videoSub)}</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:#FEF0EB;border-radius:16px;padding:15px 16px;margin-bottom:16px;border:1px solid #F5D8C8;">
+        <div style="font-size:14px;font-weight:700;color:#B85A3A;margin-bottom:6px;">${esc(vm.txt.reassuranceTitle)}</div>
+        <div style="font-size:13px;color:#7A4A3A;line-height:1.68;">${esc(vm.txt.reassuranceText)}</div>
+      </div>
+
+      <button data-action="markGonalfDone" style="width:100%;height:54px;background:linear-gradient(135deg,#1E8282,#115050);border-radius:27px;color:white;font-size:17px;font-weight:700;box-shadow:0 6px 22px rgba(20,100,100,0.30);letter-spacing:0.3px;margin-bottom:14px;">${esc(vm.txt.doneBtn)}</button>
+
+      <div style="text-align:center;padding:0 12px;">
+        <div style="font-size:10.5px;color:#AABABA;line-height:1.55;">${esc(vm.txt.medDisclaimer)}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function screenTimeline(vm) {
+  const items = vm.timelineStages.map(s => `
+    <div style="display:flex;gap:10px;align-items:flex-start;">
+      <div style="display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:22px;">
+        <div style="width:22px;height:22px;border-radius:50%;background:${s.dotBg};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white;flex-shrink:0;">${esc(s.dotContent)}</div>
+        <div style="width:2px;min-height:22px;flex:1;background:${s.connectorBg};margin-top:2px;opacity:0.35;"></div>
+      </div>
+      <div style="flex:1;background:${s.cardBg};border:${s.cardBorder};border-radius:14px;padding:12px 13px;margin-bottom:8px;">
+        <div style="font-size:14px;font-weight:${s.phaseWeight};color:${s.phaseColor};margin-bottom:3px;">${esc(s.phase)}</div>
+        <div style="font-size:11.5px;color:${s.periodColor};font-weight:600;margin-bottom:7px;">${esc(s.period)}</div>
+        <div style="font-size:12.5px;color:${s.descColor};line-height:1.62;">${esc(s.desc)}</div>
+      </div>
+    </div>`).join('');
+
+  return `
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;background:#F4F1EE;">
+    <div style="height:62px;flex-shrink:0;"></div>
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 16px 11px;flex-shrink:0;border-bottom:1px solid #EAE7E0;">
+      ${backBtnPill(vm)}
+      <div style="flex:1;font-size:16px;font-weight:800;color:#1A2B2B;">${esc(vm.txt.timelineTitle)}</div>
+    </div>
+    <div class="scroll" style="flex:1;overflow-y:auto;padding:16px 16px 10px;">
+      ${items}
+      <div style="text-align:center;padding:6px 10px 4px;">
+        <div style="font-size:10.5px;color:#AABABA;line-height:1.55;">${esc(vm.txt.disclaimer)}</div>
+      </div>
+    </div>
+    ${tabBar(vm, '8px 0 26px')}
+  </div>`;
+}
+
+function screenChat(vm) {
+  const msgs = vm.chatMessages.map(m => {
+    if (m.isNurse) {
+      return `<div class="msg-in" style="display:flex;flex-direction:column;margin-bottom:12px;">
+        <div style="background:white;border-radius:18px 18px 18px 4px;padding:11px 14px;max-width:80%;margin-inline-end:auto;box-shadow:0 2px 8px rgba(26,90,90,0.07);">
+          <div style="font-size:13.5px;line-height:1.62;color:#1A2B2B;">${esc(m.text)}</div>
+          <div style="font-size:10.5px;color:#8AA0A0;margin-top:4px;">${esc(m.time)}</div>
+        </div></div>`;
+    }
+    return `<div class="msg-in" style="display:flex;flex-direction:column;margin-bottom:12px;">
+      <div style="background:#1C7A7A;border-radius:18px 18px 4px 18px;padding:11px 14px;max-width:80%;margin-inline-start:auto;">
+        <div style="font-size:13.5px;line-height:1.62;color:white;">${esc(m.text)}</div>
+        <div style="font-size:10.5px;color:rgba(255,255,255,0.58);margin-top:4px;text-align:end;">${esc(m.time)}</div>
+      </div></div>`;
+  }).join('');
+
+  const qrs = vm.quickReplies.map(qr => `<button data-reply="${esc(qr.text)}" style="white-space:nowrap;background:white;border:1.5px solid #CCE0E0;border-radius:18px;padding:7px 15px;font-size:12.5px;font-weight:600;color:#1C7A7A;flex-shrink:0;box-shadow:0 1px 5px rgba(26,90,90,0.07);">${esc(qr.text)}</button>`).join('');
+
+  return `
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;background:#F4F1EE;">
+    <div style="height:62px;flex-shrink:0;"></div>
+    <div style="background:white;border-bottom:1px solid #EEEAE5;padding:10px 16px 12px;display:flex;align-items:center;gap:12px;flex-shrink:0;box-shadow:0 1px 8px rgba(26,90,90,0.05);">
+      <button data-go="home" style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:#EAF4F4;border-radius:50%;flex-shrink:0;">
+        <svg width="8" height="13" viewBox="0 0 8 13" fill="none"><path d="${vm.backBtnD}" stroke="#1C7A7A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+      <div style="width:42px;height:42px;background:linear-gradient(135deg,#1E8282,#115050);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px;">👩‍⚕️</div>
+      <div>
+        <div style="font-size:15px;font-weight:700;color:#1A2B2B;">${esc(vm.txt.nurseName)}</div>
+        <div style="display:flex;align-items:center;gap:5px;margin-top:2px;">
+          <div style="width:7px;height:7px;background:#34C759;border-radius:50%;flex-shrink:0;"></div>
+          <span style="font-size:12px;color:#8AA0A0;">${esc(vm.txt.nurseStatus)}</span>
+        </div>
+      </div>
+    </div>
+    <div id="chatScroll" class="scroll" style="flex:1;overflow-y:auto;padding:14px 14px 8px;">${msgs}</div>
+    <div class="scroll" style="padding:6px 12px 8px;overflow-x:auto;display:flex;gap:8px;flex-wrap:nowrap;flex-shrink:0;">${qrs}</div>
+    <div style="background:white;border-top:1px solid #EEEAE5;padding:8px 12px 10px;display:flex;align-items:center;gap:8px;flex-shrink:0;">
+      <div style="flex:1;background:#F4F1EE;border-radius:20px;padding:10px 14px;font-size:13px;color:#8AA0A0;">${esc(vm.txt.chatPlaceholder)}</div>
+      <div style="width:36px;height:36px;background:#1C7A7A;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="15" height="13" viewBox="0 0 15 13" fill="none"><path d="${vm.sendIconD}" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </div>
+    </div>
+    ${tabBar(vm, '6px 0 26px')}
+  </div>`;
+}
+
+function screenSafety(vm) {
+  const items = vm.safetyItems.map(si => `
+    <div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #F5F2EE;">
+      <span style="font-size:18px;flex-shrink:0;width:24px;text-align:center;">${si.icon}</span>
+      <span style="font-size:13.5px;color:#4A6060;line-height:1.4;">${esc(si.text)}</span>
+    </div>`).join('');
+
+  return `
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;background:#F4F1EE;">
+    <div style="height:62px;flex-shrink:0;"></div>
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 16px 11px;flex-shrink:0;border-bottom:1px solid #EAE7E0;">
+      ${backBtnPill(vm)}
+      <div style="flex:1;font-size:14.5px;font-weight:800;color:#1A2B2B;">${esc(vm.txt.safetyTitle)}</div>
+    </div>
+    <div class="scroll" style="flex:1;overflow-y:auto;padding:16px 16px 8px;">
+      <div style="background:linear-gradient(135deg,#FFF4E5,#FEE9CC);border-radius:18px;padding:16px 17px;margin-bottom:14px;border:1.5px solid #F5CB88;box-shadow:0 4px 18px rgba(200,130,40,0.12);">
+        <div style="display:flex;align-items:flex-start;gap:12px;">
+          <div style="width:40px;height:40px;background:#F5A623;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px;">⚠️</div>
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:800;color:#7A480A;margin-bottom:5px;line-height:1.3;">${esc(vm.txt.safetyBannerTitle)}</div>
+            <div style="font-size:12.5px;color:#8A5820;line-height:1.6;">${esc(vm.txt.safetyBannerText)}</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:white;border-radius:16px;padding:14px 15px;margin-bottom:14px;box-shadow:0 2px 10px rgba(26,90,90,0.07);">
+        <div style="font-size:10.5px;font-weight:700;color:#8AA0A0;margin-bottom:12px;letter-spacing:0.9px;text-transform:uppercase;">${esc(vm.txt.safetyWatchFor)}</div>
+        ${items}
+      </div>
+
+      <a href="tel:+97444445555" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;background:linear-gradient(135deg,#D94848,#B02828);border-radius:28px;color:white;font-size:17px;font-weight:700;box-shadow:0 6px 24px rgba(170,40,40,0.30);text-decoration:none;letter-spacing:0.3px;margin-bottom:12px;">
+        <span style="font-size:20px;">📞</span><span>${esc(vm.txt.callClinic)}</span>
+      </a>
+
+      <div style="text-align:center;margin-bottom:14px;">
+        <div style="font-size:19px;font-weight:700;color:#1A2B2B;letter-spacing:1.5px;">${esc(vm.txt.safetyPhone)}</div>
+        <div style="font-size:11.5px;color:#8AA0A0;margin-top:3px;">${esc(vm.txt.safetyPhoneSub)}</div>
+      </div>
+
+      <div style="background:#EAF4F4;border-radius:14px;padding:14px 15px;border:1px solid #C4E2E2;margin-bottom:12px;">
+        <div style="font-size:13px;color:#2A6464;line-height:1.68;">${esc(vm.txt.safetyReassurance)}</div>
+      </div>
+
+      <div style="text-align:center;padding:0 10px 4px;">
+        <div style="font-size:10.5px;color:#AABABA;line-height:1.55;">${esc(vm.txt.disclaimer)}</div>
+      </div>
+    </div>
+    ${tabBar(vm, '8px 0 26px')}
+  </div>`;
+}
+
+// ─────────────────────────── Render ───────────────────────────
+function render() {
+  const vm = viewModel();
+  const root = document.getElementById('appRoot');
+  root.setAttribute('dir', vm.dir);
+
+  let html;
+  switch (state.screen) {
+    case 'splash': html = screenSplash(vm); break;
+    case 'home': html = screenHome(vm); break;
+    case 'medDetail': html = screenMedDetail(vm); break;
+    case 'timeline': html = screenTimeline(vm); break;
+    case 'chat': html = screenChat(vm); break;
+    case 'safety': html = screenSafety(vm); break;
+    default: html = screenHome(vm);
+  }
+  root.innerHTML = html;
+
+  // Auto-scroll chat to bottom when a new message arrives.
+  if (state.screen === 'chat') {
+    const sc = document.getElementById('chatScroll');
+    if (sc) {
+      if (state.sentReplies.length !== _prevReplyCount) {
+        setTimeout(() => { sc.scrollTop = sc.scrollHeight; }, 120);
+      } else {
+        sc.scrollTop = sc.scrollHeight;
+      }
+    }
+  }
+  _prevReplyCount = state.sentReplies.length;
+}
+
+// ─────────────────────────── Event delegation ───────────────────────────
+document.getElementById('appRoot').addEventListener('click', e => {
+  const goEl = e.target.closest('[data-go]');
+  if (goEl) { goTo(goEl.getAttribute('data-go')); return; }
+  const replyEl = e.target.closest('[data-reply]');
+  if (replyEl) { sendReply(replyEl.getAttribute('data-reply')); return; }
+  const actEl = e.target.closest('[data-action]');
+  if (actEl) {
+    const a = actEl.getAttribute('data-action');
+    if (a === 'toggleLang') toggleLang();
+    else if (a === 'markGonalfDone') markGonalfDone();
+  }
+});
+
+// ─────────────────────────── Boot ───────────────────────────
+state.countdown = computeCountdown();
+setInterval(() => setState({ countdown: computeCountdown() }), 30000);
+render();
+</script>
+</body>
+</html>

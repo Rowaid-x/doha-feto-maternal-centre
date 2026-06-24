@@ -12,11 +12,22 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body {
-    background: linear-gradient(150deg,#BAB7B0 0%,#CCCAC4 50%,#B8B5AE 100%);
+    background: radial-gradient(125% 125% at 50% 0%, #15706F 0%, #0E5050 38%, #0A3C3C 100%);
     font-family: 'Tajawal', system-ui, sans-serif;
     display: flex; flex-direction: column; align-items: center;
-    justify-content: flex-start; padding: 28px 20px 44px; min-height: 100vh;
+    justify-content: center; padding: 28px 20px 28px; min-height: 100vh;
+    position: relative; overflow: hidden;
   }
+  /* Soft decorative glows behind the device */
+  .bg-decor { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .bg-decor .blob { position: absolute; border-radius: 50%; filter: blur(55px); opacity: 0.5; }
+  .bg-decor .b1 { width: 460px; height: 460px; top: -120px; left: -100px; background: #1FA0A0; }
+  .bg-decor .b2 { width: 420px; height: 420px; bottom: -140px; right: -110px; background: #E8856A; opacity: 0.32; }
+  .bg-decor .b3 { width: 360px; height: 360px; top: 40%; right: 12%; background: #2BC0A8; opacity: 0.22; }
+  .bg-decor .grain { position: absolute; inset: 0; opacity: 0.6;
+    background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 22px 22px; }
+  .stage { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
   button { font-family: 'Tajawal', system-ui, sans-serif; outline: none; -webkit-tap-highlight-color: transparent; cursor: pointer; border: none; background: none; }
   a { -webkit-tap-highlight-color: transparent; }
   ::-webkit-scrollbar { display: none; }
@@ -62,15 +73,43 @@
   .app-root { position: relative; height: 100%; overflow: hidden; background: #F4F1EE; }
   .screen { position: absolute; inset: 0; display: flex; flex-direction: column; }
 
+  /* Powered by Tamrah footer */
+  .powered {
+    margin-top: 20px; display: inline-flex; align-items: center; gap: 7px;
+    text-decoration: none; padding: 7px 16px; border-radius: 20px;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
+    backdrop-filter: blur(8px); transition: background .2s, transform .2s;
+  }
+  .powered:hover { background: rgba(255,255,255,0.12); transform: translateY(-1px); }
+  .powered span { font-size: 12.5px; font-weight: 500; color: rgba(255,255,255,0.55); letter-spacing: 0.3px; }
+  .powered .tamrah { font-weight: 800; color: #FFB59C; letter-spacing: 0.4px; }
+
   @media (max-width: 440px) {
-    body { padding: 0; background: #F4F1EE; }
+    body { padding: 0; background: #F4F1EE; overflow: visible; }
+    .bg-decor { display: none; }
+    .stage { width: 100%; }
     .demo-label { display: none; }
     .device { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; box-shadow: none; }
+    .powered {
+      position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%);
+      z-index: 70; margin-top: 0; padding: 5px 13px; pointer-events: auto;
+      background: rgba(244,241,238,0.85); border: 1px solid rgba(26,90,90,0.12);
+    }
+    .powered span { color: #8AA0A0; font-size: 11px; }
+    .powered .tamrah { color: #1C7A7A; }
   }
 </style>
 </head>
 <body>
 
+<div class="bg-decor">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <div class="grain"></div>
+</div>
+
+<div class="stage">
 <div class="demo-label">
   <div class="pill">
     <div class="dot"></div>
@@ -92,6 +131,12 @@
   <div class="app-root" id="appRoot" dir="rtl"></div>
 
   <div class="home-indicator"><div class="bar"></div></div>
+</div>
+
+<a class="powered" href="https://tamrah.qa" target="_blank" rel="noopener">
+  <span>Powered by</span>
+  <span class="tamrah">tamrah.qa</span>
+</a>
 </div>
 
 <script>
@@ -165,7 +210,7 @@ function viewModel() {
     howToInject: t('كيف تُعطى الحقنة', 'How to Inject'),
     watchVideo: t('شاهدي الفيديو التوضيحي ▶', 'Watch Video Guide ▶'),
     videoSub: t('فيديو تعليمي من فريق العيادة', 'Educational video from clinic team'),
-    reassuranceTitle: t('من الطبيعي أن تشعري بالتوتر 💙', "It's okay to feel nervous 💙"),
+    reassuranceTitle: t('من الطبيعي أن تشعري بالتوتر', "It's okay to feel nervous"),
     reassuranceText: t('كثير من النساء يشعرن بالقلق قبل الحقنة — وهذا طبيعي تماماً. مع كل يوم يصبح الأمر أسهل، ونحن معكِ في كل خطوة.', "Many women feel nervous before the injection — this is completely normal. It gets easier every day, and we're with you every step of the way."),
     doneBtn: t('تم ✓  أخذتُ جونال-إف', 'Done ✓  Gonal-F Taken'),
     medDisclaimer: t('دائماً اتبعي الجرعة التي حددها لكِ الفريق الطبي.', 'Always follow the dose your medical team prescribed for you.'),
@@ -183,7 +228,7 @@ function viewModel() {
     callClinic: t('اتصلي بالعيادة الآن', 'Call Clinic Now'),
     safetyPhone: '+974 4444 5555',
     safetyPhoneSub: t('متاح على مدار الساعة ٢٤/٧', 'Available 24 / 7'),
-    safetyReassurance: t('الغالبية العظمى من مريضاتنا يُكملن دورتهن بسلام تام. هذه المعلومات موجودة لراحة بالكِ فقط — أنتِ بأيدٍ أمينة 💚', "The vast majority of our patients complete their cycle safely. This information is here for your peace of mind only — you are in safe hands 💚"),
+    safetyReassurance: t('الغالبية العظمى من مريضاتنا يُكملن دورتهن بسلام تام. هذه المعلومات موجودة لراحة بالكِ فقط — أنتِ بأيدٍ أمينة.', "The vast majority of our patients complete their cycle safely. This information is here for your peace of mind only — you are in safe hands."),
   };
 
   const stages = [
@@ -243,13 +288,13 @@ function viewModel() {
 
   const baseChat = [
     { id: 'c1', sender: 'nurse',
-      text: t('أهلاً سارة 💛 كيف حالكِ اليوم؟ لا تترددي في إخباري إذا شعرتِ بأي شيء غير معتاد.', "Hello Sara 💛 How are you feeling today? Please don't hesitate to let me know if anything feels off."),
+      text: t('أهلاً سارة، كيف حالكِ اليوم؟ لا تترددي في إخباري إذا شعرتِ بأي شيء غير معتاد.', "Hello Sara, how are you feeling today? Please don't hesitate to let me know if anything feels off."),
       time: '9:03 AM' },
     { id: 'c2', sender: 'patient',
-      text: t('شكراً هبة 🙏 أشعر ببعض الانتفاخ لكن بشكل عام أنا بخير.', "Thank you Heba 🙏 Feeling a bit bloated but generally I'm okay."),
+      text: t('شكراً هبة، أشعر ببعض الانتفاخ لكن بشكل عام أنا بخير.', "Thank you Heba — feeling a bit bloated but generally I'm okay."),
       time: '9:15 AM' },
     { id: 'c3', sender: 'nurse',
-      text: t('هذا متوقع تماماً في اليوم السابع 🌸 مبايضكِ تعمل بجد! إذا زاد الانتفاخ فجأة أو شعرتِ بضيق في التنفس أخبريني فوراً. أنتِ على المسار الصحيح تماماً 💪', "That's completely expected on Day 7 🌸 Your ovaries are working hard! If bloating suddenly worsens or you feel short of breath, let me know immediately. You're right on track 💪"),
+      text: t('هذا متوقع تماماً في اليوم السابع، مبايضكِ تعمل بجد. إذا زاد الانتفاخ فجأة أو شعرتِ بضيق في التنفس أخبريني فوراً. أنتِ على المسار الصحيح تماماً.', "That's completely expected on Day 7 — your ovaries are working hard. If bloating suddenly worsens or you feel short of breath, let me know immediately. You're right on track."),
       time: '9:18 AM' },
   ];
 
@@ -264,11 +309,11 @@ function viewModel() {
   ];
 
   const safetyItems = [
-    { id: 'si1', icon: '🤰', text: t('انتفاخ شديد ومفاجئ في البطن', 'Sudden severe abdominal bloating') },
-    { id: 'si2', icon: '⚖️', text: t('زيادة وزن سريعة — أكثر من ١ كغ في يوم', 'Rapid weight gain — over 1kg in one day') },
-    { id: 'si3', icon: '💨', text: t('صعوبة في التنفس أو ضيق في الصدر', 'Difficulty breathing or chest tightness') },
-    { id: 'si4', icon: '🤢', text: t('غثيان أو قيء شديد لا يتوقف', "Severe nausea or vomiting that won't stop") },
-    { id: 'si5', icon: '💧', text: t('تبوّل أقل بكثير من المعتاد', 'Much less urination than usual') },
+    { id: 'si1', text: t('انتفاخ شديد ومفاجئ في البطن', 'Sudden severe abdominal bloating') },
+    { id: 'si2', text: t('زيادة وزن سريعة — أكثر من ١ كغ في يوم', 'Rapid weight gain — over 1kg in one day') },
+    { id: 'si3', text: t('صعوبة في التنفس أو ضيق في الصدر', 'Difficulty breathing or chest tightness') },
+    { id: 'si4', text: t('غثيان أو قيء شديد لا يتوقف', "Severe nausea or vomiting that won't stop") },
+    { id: 'si5', text: t('تبوّل أقل بكثير من المعتاد', 'Much less urination than usual') },
   ];
 
   const tc = s => screen === s ? '#1C7A7A' : '#8AA0A0';
@@ -283,10 +328,10 @@ function viewModel() {
     backBtnD: ar ? 'M2 2L6 6.5L2 11' : 'M6 2L2 6.5L6 11',
     sendIconD: ar ? 'M14 6.5H1M6 1.5L1 6.5L6 11.5' : 'M1 6.5h13M9 1.5l5 5-5 5',
     tab: {
-      home: { c: tc('home'), w: tw('home') },
-      timeline: { c: tc('timeline'), w: tw('timeline') },
-      chat: { c: tc('chat'), w: tw('chat') },
-      safety: { c: tc('safety'), w: tw('safety') },
+      home: { c: tc('home'), w: tw('home'), active: screen === 'home' },
+      timeline: { c: tc('timeline'), w: tw('timeline'), active: screen === 'timeline' },
+      chat: { c: tc('chat'), w: tw('chat'), active: screen === 'chat' },
+      safety: { c: tc('safety'), w: tw('safety'), active: screen === 'safety' },
     },
   };
 }
@@ -299,8 +344,8 @@ function sendReply(text) {
   const ar = state.lang === 'ar';
   const justNow = ar ? 'الآن' : 'Just now';
   const nurseText = ar
-    ? 'شكراً على تواصلكِ 💙 سأتابع معكِ خلال دقائق.'
-    : "Thank you for reaching out 💙 I'll follow up with you in a few minutes.";
+    ? 'شكراً على تواصلكِ، سأتابع معكِ خلال دقائق.'
+    : "Thank you for reaching out — I'll follow up with you in a few minutes.";
   setState({ sentReplies: [...state.sentReplies, { id: 'p_' + Date.now(), sender: 'patient', text, time: justNow }] });
   setTimeout(() => {
     setState({ sentReplies: [...state.sentReplies, { id: 'n_' + Date.now(), sender: 'nurse', text: nurseText, time: justNow }] });
@@ -310,19 +355,38 @@ function sendReply(text) {
 // ─────────────────────────── Helpers ───────────────────────────
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
 
+// Clean line-art icon set (stroke = currentColor). Replaces emoji for a calmer, non-"AI" look.
+const ICONS = {
+  home: '<path d="M3 9.5L11 3l8 6.5V19a1 1 0 0 1-1 1h-4v-6H8v6H4a1 1 0 0 1-1-1V9.5z"/>',
+  timeline: '<circle cx="5" cy="6" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="5" cy="18" r="1.6"/><path d="M9.5 6h8M9.5 12h8M9.5 18h8" stroke-linecap="round"/>',
+  chat: '<path d="M4 5.5h14a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 18 15.5H9l-4 3.2V15.5H4A1.5 1.5 0 0 1 2.5 14V7A1.5 1.5 0 0 1 4 5.5z" stroke-linejoin="round"/>',
+  shield: '<path d="M11 2.5l7 2.5v5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5v-5l7-2.5z" stroke-linejoin="round"/>',
+  pill: '<rect x="3.2" y="9" width="15.6" height="6.4" rx="3.2" transform="rotate(-45 11 12)"/><path d="M8 8.5l5 5" stroke-linecap="round"/>',
+  syringe: '<path d="M14 4l4 4M16.5 5.5l-9 9-3.5 1 1-3.5 9-9z" stroke-linejoin="round"/><path d="M9 9l2 2M11.5 6.5l2 2" stroke-linecap="round"/>',
+  heart: '<path d="M11 18.5C5.5 14.5 3 11.6 3 8.6 3 6.3 4.8 4.5 7 4.5c1.5 0 2.9.8 3.6 2 .7-1.2 2.1-2 3.6-2 2.2 0 4 1.8 4 4.1 0 3-2.5 5.9-8 9.4z" stroke-linejoin="round"/>',
+  calendar: '<rect x="3.5" y="5" width="15" height="14" rx="2.5"/><path d="M3.5 9.5h15M7.5 3v3.5M14.5 3v3.5" stroke-linecap="round"/>',
+  alert: '<path d="M11 3.5l8.5 14.5H2.5L11 3.5z" stroke-linejoin="round"/><path d="M11 9v4M11 16h.01" stroke-linecap="round"/>',
+  phone: '<path d="M6 3.5l3 .8 1 3.2-2 1.6c.8 2 2.4 3.6 4.4 4.4l1.6-2 3.2 1 .8 3c0 .9-.7 1.7-1.6 1.7C11.5 21 3 12.5 3 5.1 3 4.2 3.8 3.5 4.7 3.5H6z" stroke-linejoin="round"/>',
+  user: '<circle cx="11" cy="8" r="3.4"/><path d="M4.5 19c.7-3.4 3.4-5.2 6.5-5.2S16.8 15.6 17.5 19" stroke-linecap="round"/>',
+  flower: '<circle cx="11" cy="11" r="2.3"/><path d="M11 8.7V4.5M11 13.3v4.2M8.7 11H4.5M13.3 11h4.2" stroke-linecap="round"/>',
+};
+function icon(name, size, color, sw) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none" stroke="${color || 'currentColor'}" stroke-width="${sw || 1.7}">${ICONS[name]}</svg>`;
+}
+
 function tabBar(vm, pad) {
-  const item = (key, icon, label) => `
-    <div data-go="${key}" style="display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 10px;">
-      <span style="font-size:21px;line-height:1.1;">${icon}</span>
+  const item = (key, iconName, label) => `
+    <div data-go="${key}" style="display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px 10px;color:${vm.tab[key].c};">
+      ${icon(iconName, 23, vm.tab[key].c, vm.tab[key].active ? 2 : 1.7)}
       <span style="font-size:10px;font-weight:${vm.tab[key].w};color:${vm.tab[key].c};">${esc(label)}</span>
     </div>`;
   return `
     <div style="flex-shrink:0;background:white;border-top:1px solid #EEEAE5;">
       <div style="display:flex;justify-content:space-around;align-items:flex-end;padding:${pad};">
-        ${item('home','🏠',vm.txt.tabToday)}
-        ${item('timeline','📋',vm.txt.tabTimeline)}
-        ${item('chat','💬',vm.txt.tabChat)}
-        ${item('safety','🛡️',vm.txt.tabSafety)}
+        ${item('home','home',vm.txt.tabToday)}
+        ${item('timeline','timeline',vm.txt.tabTimeline)}
+        ${item('chat','chat',vm.txt.tabChat)}
+        ${item('safety','shield',vm.txt.tabSafety)}
       </div>
     </div>`;
 }
@@ -351,7 +415,7 @@ function screenSplash(vm) {
       <div style="color:rgba(255,255,255,0.55);font-size:15px;font-weight:400;letter-spacing:0.3px;">Every step, with you</div>
     </div>
     <button data-go="home" style="width:100%;max-width:290px;height:54px;background:#E8856A;border-radius:27px;color:white;font-size:18px;font-weight:700;box-shadow:0 8px 28px rgba(232,133,106,0.45);letter-spacing:0.3px;margin-bottom:22px;">${esc(vm.txt.continueBtn)}</button>
-    <div style="color:rgba(255,255,255,0.22);font-size:10px;text-align:center;letter-spacing:0.8px;">v1.0 · Demo Build</div>
+    <div style="color:rgba(255,255,255,0.3);font-size:10.5px;text-align:center;letter-spacing:0.6px;">Powered by <span style="color:#FFB59C;font-weight:700;">tamrah.qa</span></div>
   </div>`;
 }
 
@@ -379,7 +443,7 @@ function screenHome(vm) {
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
           <button data-action="toggleLang" style="height:30px;padding:0 13px;background:white;border:1.5px solid #CCE0E0;border-radius:15px;font-size:13px;font-weight:700;color:#1C7A7A;box-shadow:0 1px 5px rgba(26,90,90,0.09);">${esc(vm.txt.langToggle)}</button>
-          <div style="width:34px;height:34px;background:linear-gradient(135deg,#EAF4F4,#D4EDED);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;">🌸</div>
+          <div style="width:34px;height:34px;background:linear-gradient(135deg,#EAF4F4,#D4EDED);border-radius:50%;display:flex;align-items:center;justify-content:center;">${icon('user', 18, '#1C7A7A', 1.7)}</div>
         </div>
       </div>
 
@@ -397,7 +461,7 @@ function screenHome(vm) {
         <div style="font-size:17px;font-weight:800;color:#1A2B2B;margin-bottom:11px;">${esc(vm.txt.todayTasks)}</div>
 
         <div style="background:white;border-radius:16px;padding:14px 15px;margin-bottom:10px;box-shadow:0 2px 10px rgba(26,90,90,0.06);display:flex;align-items:center;gap:12px;opacity:0.66;">
-          <div style="width:40px;height:40px;background:#EAF4F4;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;">💊</div>
+          <div style="width:40px;height:40px;background:#EAF4F4;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${icon('pill', 21, '#1C7A7A', 1.7)}</div>
           <div style="flex:1;min-width:0;">
             <div style="font-size:14px;font-weight:600;color:#4A6060;text-decoration:line-through;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(vm.txt.cetrotideTitle)}</div>
             <div style="font-size:12px;color:#8AA0A0;margin-top:2px;">${esc(vm.txt.cetrotideTime)}</div>
@@ -406,7 +470,7 @@ function screenHome(vm) {
         </div>
 
         <div data-go="medDetail" style="background:white;border-radius:16px;padding:14px 15px;box-shadow:0 4px 20px rgba(26,90,90,0.11);display:flex;align-items:center;gap:12px;cursor:pointer;border:1.5px solid #EEF5F5;opacity:${vm.gonalfOpacity};">
-          <div style="width:40px;height:40px;background:#FEF0EB;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;">💉</div>
+          <div style="width:40px;height:40px;background:#FEF0EB;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${icon('syringe', 21, '#E8856A', 1.7)}</div>
           <div style="flex:1;min-width:0;">
             <div style="font-size:14px;font-weight:700;color:#1A2B2B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(vm.txt.gonalfTitle)}</div>
             <div style="font-size:12px;color:#8AA0A0;margin-top:2px;">${esc(vm.txt.gonalfTime)}</div>
@@ -418,7 +482,7 @@ function screenHome(vm) {
 
       <div style="margin:12px 16px 0;background:#FFFEF8;border-radius:16px;padding:14px 15px;border:1px solid #EEEBD8;box-shadow:0 2px 8px rgba(180,170,100,0.07);">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;">
-          <span style="font-size:17px;">💛</span>
+          <span style="display:flex;color:#C99A2E;">${icon('heart', 17, '#C99A2E', 1.8)}</span>
           <span style="font-size:14px;font-weight:700;color:#1A2B2B;">${esc(vm.txt.whatsNormal)}</span>
         </div>
         <div style="font-size:13px;color:#4A6060;line-height:1.65;">${esc(vm.txt.normalText)}</div>
@@ -427,7 +491,7 @@ function screenHome(vm) {
       <div style="margin:10px 16px 0;background:white;border-radius:16px;padding:14px 15px;box-shadow:0 2px 10px rgba(26,90,90,0.06);">
         <div style="font-size:10.5px;font-weight:700;color:#8AA0A0;margin-bottom:10px;letter-spacing:0.9px;text-transform:uppercase;">${esc(vm.txt.nextAppt)}</div>
         <div style="display:flex;align-items:center;gap:12px;">
-          <div style="width:44px;height:44px;background:#EAF4F4;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:22px;">🔬</div>
+          <div style="width:44px;height:44px;background:#EAF4F4;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${icon('calendar', 22, '#1C7A7A', 1.7)}</div>
           <div>
             <div style="font-size:15px;font-weight:700;color:#1A2B2B;">${esc(vm.txt.scanType)}</div>
             <div style="font-size:13px;color:#1C7A7A;font-weight:600;margin-top:3px;">${esc(vm.txt.scanDate)}</div>
@@ -443,7 +507,7 @@ function screenHome(vm) {
     <div style="flex-shrink:0;background:white;border-top:1px solid #EEEAE5;">
       <div style="padding:10px 16px 6px;">
         <button data-go="chat" style="width:100%;height:48px;background:linear-gradient(135deg,#1E8282,#115050);border-radius:24px;color:white;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 5px 20px rgba(20,100,100,0.28);letter-spacing:0.2px;">
-          <span style="font-size:17px;">💬</span><span>${esc(vm.txt.messageNurse)}</span>
+          ${icon('chat', 19, 'white', 1.8)}<span>${esc(vm.txt.messageNurse)}</span>
         </button>
       </div>
       ${tabBar(vm, '5px 0 26px')}
@@ -569,7 +633,7 @@ function screenChat(vm) {
       <button data-go="home" style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:#EAF4F4;border-radius:50%;flex-shrink:0;">
         <svg width="8" height="13" viewBox="0 0 8 13" fill="none"><path d="${vm.backBtnD}" stroke="#1C7A7A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
       </button>
-      <div style="width:42px;height:42px;background:linear-gradient(135deg,#1E8282,#115050);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px;">👩‍⚕️</div>
+      <div style="width:42px;height:42px;background:linear-gradient(135deg,#1E8282,#115050);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${icon('user', 22, 'white', 1.7)}</div>
       <div>
         <div style="font-size:15px;font-weight:700;color:#1A2B2B;">${esc(vm.txt.nurseName)}</div>
         <div style="display:flex;align-items:center;gap:5px;margin-top:2px;">
@@ -593,7 +657,7 @@ function screenChat(vm) {
 function screenSafety(vm) {
   const items = vm.safetyItems.map(si => `
     <div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #F5F2EE;">
-      <span style="font-size:18px;flex-shrink:0;width:24px;text-align:center;">${si.icon}</span>
+      <span style="flex-shrink:0;width:24px;display:flex;align-items:center;justify-content:center;color:#E0913A;">${icon('alert', 17, '#E0913A', 1.8)}</span>
       <span style="font-size:13.5px;color:#4A6060;line-height:1.4;">${esc(si.text)}</span>
     </div>`).join('');
 
@@ -607,7 +671,7 @@ function screenSafety(vm) {
     <div class="scroll" style="flex:1;overflow-y:auto;padding:16px 16px 8px;">
       <div style="background:linear-gradient(135deg,#FFF4E5,#FEE9CC);border-radius:18px;padding:16px 17px;margin-bottom:14px;border:1.5px solid #F5CB88;box-shadow:0 4px 18px rgba(200,130,40,0.12);">
         <div style="display:flex;align-items:flex-start;gap:12px;">
-          <div style="width:40px;height:40px;background:#F5A623;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px;">⚠️</div>
+          <div style="width:40px;height:40px;background:#F5A623;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${icon('alert', 22, 'white', 2)}</div>
           <div style="flex:1;">
             <div style="font-size:14px;font-weight:800;color:#7A480A;margin-bottom:5px;line-height:1.3;">${esc(vm.txt.safetyBannerTitle)}</div>
             <div style="font-size:12.5px;color:#8A5820;line-height:1.6;">${esc(vm.txt.safetyBannerText)}</div>
@@ -621,7 +685,7 @@ function screenSafety(vm) {
       </div>
 
       <a href="tel:+97444445555" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;background:linear-gradient(135deg,#D94848,#B02828);border-radius:28px;color:white;font-size:17px;font-weight:700;box-shadow:0 6px 24px rgba(170,40,40,0.30);text-decoration:none;letter-spacing:0.3px;margin-bottom:12px;">
-        <span style="font-size:20px;">📞</span><span>${esc(vm.txt.callClinic)}</span>
+        ${icon('phone', 20, 'white', 1.9)}<span>${esc(vm.txt.callClinic)}</span>
       </a>
 
       <div style="text-align:center;margin-bottom:14px;">
